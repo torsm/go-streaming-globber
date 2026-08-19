@@ -20,3 +20,16 @@ from the Go standard library and modified to provide asynchronous operation
 without altering the fundamental globbing algorithm: confidence in the
 algorithm's equivalence to filepath.Glob is valued before the code's independent
 beauty.
+
+## macOS (Darwin) Optimizations & Building
+
+On macOS (Darwin), reading directory entries one-by-one via Go's standard library incurs significant context-switching overhead. This package provides an optimized directory reader for Darwin using `getattrlistbulk` via CGO to read directory entries in batches in C. This allows libc to buffer entries and reduces Go-to-C context transitions to a single transition per batch.
+
+To build and test with Darwin optimizations enabled, ensure CGO is enabled:
+
+```sh
+CGO_ENABLED=1 go build ./...
+CGO_ENABLED=1 go test ./...
+```
+
+On non-Darwin platforms (or on Darwin when CGO is disabled), the library reads directory entries in chunks of 100 via standard Go `Readdirnames`.

@@ -237,24 +237,25 @@ func glob(dir, pattern string, results chan<- string, cancel <-chan struct{}) er
 		default:
 		}
 
-		names, err := d.Readdirnames(1)
+		names, err := readdirnames(d)
 		if err == io.EOF {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		n := names[0]
 
-		matched, err := filepath.Match(pattern, n)
-		if err != nil {
-			return err
-		}
-		if matched {
-			select {
-			case results <- filepath.Join(dir, n):
-			case <-cancel:
-				return nil
+		for _, n := range names {
+			matched, err := filepath.Match(pattern, n)
+			if err != nil {
+				return err
+			}
+			if matched {
+				select {
+				case results <- filepath.Join(dir, n):
+				case <-cancel:
+					return nil
+				}
 			}
 		}
 	}
